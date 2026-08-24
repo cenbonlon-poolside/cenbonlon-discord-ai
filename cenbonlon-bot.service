@@ -1,0 +1,18 @@
+[Unit]
+Description=Cenbonlon Discord AI Bot
+After=network.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/cenbonlon-discord
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node index.js
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=cenbonlon-bot
+
+[Install]
+WantedBy=multi-user.target

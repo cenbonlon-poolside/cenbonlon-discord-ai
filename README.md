@@ -86,6 +86,39 @@ npm run proxy
 
 The proxy runs on port 3001 by default. You can set a custom port with `PORT` env var.
 
+### 6. Deploy to EC2 (Optional)
+
+For production deployment on AWS EC2:
+
+```bash
+# SSH into your EC2 instance
+ssh ubuntu@your-ec2-ip
+
+# Clone and deploy
+git clone https://github.com/cenbonlon-poolside/cenbonlon-discord-ai.git
+cd cenbonlon-discord-ai
+chmod +x deploy.sh
+./deploy.sh
+```
+
+Or use the launch script:
+
+```bash
+chmod +x ec2-launch.sh
+./ec2-launch.sh
+```
+
+**EC2 Requirements:**
+- Node.js 20+
+- npm
+- PM2 (installed automatically)
+- Discord token in `.env`
+
+**EC2 Ports to Open:**
+- SSH (22)
+- HTTP (80) - optional for proxy
+- Custom TCP (3001) - for proxy health checks
+
 ## Commands
 
 ### Slash Commands
