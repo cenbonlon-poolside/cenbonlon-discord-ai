@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 
 const TOKEN = process.env.TOKEN;
+const TARGET_CHANNEL_ID = process.env.TARGET_CHANNEL_ID || null; // Optional: restrict to specific channel
 
 const client = new Client({
   intents: [
@@ -60,12 +61,26 @@ client.once('clientReady', () => {
   console.log(`Logged in as ${client.user.tag}!`);
   console.log('Bot is ready to respond to @ mentions');
   console.log(`Connected to ${client.guilds.cache.size} guilds`);
+  
+  // Log first guild's first channel
+  const firstGuild = client.guilds.cache.first();
+  if (firstGuild) {
+    const firstChannel = firstGuild.channels.cache.first();
+    console.log(`First channel: ${firstChannel?.name || 'N/A'} (${firstChannel?.id || 'N/A'})`);
+    if (firstChannel && !TARGET_CHANNEL_ID) {
+      process.env.TARGET_CHANNEL_ID = firstChannel.id;
+      console.log(`Auto-setting target channel to: ${firstChannel.name}`);
+    }
+  }
 });
 
-// ONLY handle @ mentions
+// ONLY handle @ mentions in target channel
 client.on('messageCreate', async message => {
   if (message.author.bot) return;
   if (!client.isReady()) return;
+  
+  // Restrict to target channel if set
+  if (TARGET_CHANNEL_ID && message.channel.id !== TARGET_CHANNEL_ID) return;
   
   const userId = message.author.id;
   const now = Date.now();
