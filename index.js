@@ -159,21 +159,21 @@ client.on('messageCreate', async message => {
       if (cleanResponse.length > 2000) {
         const chunks = cleanResponse.match(/[\s\S]{1,2000}/g) || [cleanResponse];
         for (const chunk of chunks) {
-          await message.reply(chunk);
+          try { await message.reply(chunk); } catch (e) { await message.channel.send(chunk); }
         }
       } else {
-        await message.reply(cleanResponse);
+        try { await message.reply(cleanResponse); } catch (e) { await message.channel.send(cleanResponse); }
       }
       
       // Add reaction emoji for good questions
-      const userMessage = await message.fetch();
+      const userMessage = await message.fetch().catch(() => message);
       const lowerPrompt = prompt.toLowerCase();
       if (lowerPrompt.includes('lore') || lowerPrompt.includes('history')) {
-        await userMessage.react('📚');
+        try { await userMessage.react('📚'); } catch (e) {}
       } else if (lowerPrompt.includes('music') || lowerPrompt.includes('song')) {
-        await userMessage.react('🎵');
+        try { await userMessage.react('🎵'); } catch (e) {}
       } else if (lowerPrompt.includes('video') || lowerPrompt.includes('youtube')) {
-        await userMessage.react('🎬');
+        try { await userMessage.react('🎬'); } catch (e) {}
       }
       
       // Delete the typing acknowledgment
@@ -186,7 +186,9 @@ client.on('messageCreate', async message => {
       console.error('Handler error:', error?.message || error);
       try {
         await message.reply('Had a hiccup - try again in a sec!');
-      } catch (e) {}
+      } catch (e) {
+        try { await message.channel.send('Had a hiccup - try again in a sec!'); } catch (e2) {}
+      }
     }
   }
 });
