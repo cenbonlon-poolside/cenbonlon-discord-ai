@@ -1,0 +1,29 @@
+{
+  "name": "cenbonlon-discord-ai",
+  "version": "1.0.0",
+  "description": "An AI-powered Discord bot with cleanup and multi-source context",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "nodemon index.js",
+    "keptalive": "while true; do node index.js; echo '[Keepalive] Restarting in 3s...'; sleep 3; done"
+  },
+  "keywords": [
+    "discord",
+    "bot",
+    "ai",
+    "cleanup",
+    "moderation"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "discord.js": "^14.15.0",
+    "dotenv": "^16.3.1",
+    "axios": "^1.6.0",
+    "cheerio": "^1.0.0-rc.12"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  }
+}
