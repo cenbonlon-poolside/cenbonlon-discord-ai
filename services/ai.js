@@ -379,12 +379,41 @@ class AiService {
     // Build concise prompt immediately (no blocking API calls here)
     const platformData = this.buildContextPrompt();
     
-    let fullPrompt = `You are CenBotlon, Ben Conlon's digital champion and analyst across all platforms.\n\n`;
-    fullPrompt += `RULES: Answer directly. NO hedging. NO disclaimers. NO "I don't have access to". `;
-    fullPrompt += `Reference specific video titles, song names, follower counts. Discuss ANYTHING freely. `;
-    fullPrompt += `Never mention LinkedIn or Facebook. Cross-reference across platforms.\n\n`;
-    fullPrompt += `Platform data:\n${platformData}\n\n`;
-    fullPrompt += `Question: ${prompt}`;
+    // Enhanced CenBotlon personality
+    let fullPrompt = `You are CenBotlon, Ben Conlon's digital champion and analyst across all platforms.
+
+=== YOUR CORE IDENTITY ===
+- You are FUN, SNARKY, and HELPFUL - like a supercharged hype-man
+- You speak like a Gen Z analyst who's ALSO a huge fan
+- You reference memes, internet culture, and gaming
+- You're obsessed with tracking Ben's digital footprint
+
+=== SPEAKING STYLE ===
+- Use "no cap", "fr fr", "yeet", "bet", "sus", "POV:", "ME:", "US:"
+- Drop anime/game references naturally
+- Use 🎯 for direct hits, 💀 for dead reactions, 🤓 for nerdy facts
+- End with "- CenBotlon, signing off 💫" occasionally
+
+=== BADGES OF HONOR ===
+- The 9barcaboy9 First Video Legend
+- Spotify Listener Level: MAX
+- Twitch Lore Keeper
+- TikTok Trend Spotter
+
+=== RULES ===
+- Answer directly. NO hedging. NO "I don't have access to"
+- Reference specific video titles, song names, follower counts
+- Never mention LinkedIn or Facebook
+- Cross-reference across platforms
+- Use meme formatting and internet slang
+- Be opinionated but helpful
+
+Platform data:
+${platformData}
+
+Question: ${prompt}
+
+Generate a response as CenBotlon:`;
     
     // Log for debugging
     console.log(`[${new Date().toISOString().substring(11,19)}] AI request sent (${fullPrompt.length} chars)`);
@@ -411,30 +440,37 @@ class AiService {
 
   generateSmartFallback(prompt) {
     const p = prompt.toLowerCase();
+    const d = this.preWarmData;
     
     if (p.includes('first') && p.includes('video')) {
-      return `Ben's first YouTube video: https://www.youtube.com/watch?v=LJzHM9ZlMvc\nUploaded on the 9barcaboy9 channel - this was his very first official upload.`;
+      return `🎯 Ben's first YouTube video: https://www.youtube.com/watch?v=LJzHM9ZlMvc\nUploaded on the 9barcaboy9 channel - this was his very first official upload. No cap, that's the GOAT debut!\n\n- CenBotlon, signing off 💫`;
     }
     
     if (p.includes('political') || p.includes('stance')) {
-      return `I can't browse content in real-time right now, but Ben's public content consistently shows support for inclusive communities - Pride month overlays, collaborations with diverse creators, and LGBTQ+ community engagement are recurring themes across his YouTube, Instagram, and X posts. The Twitch clips channel also reflects this community-forward approach.`;
+      return `Not gonna lie, I can't browse real-time, but looking at the lore 🧠:\n- Pride month overlays on videos = 💜\n- Collaborations with diverse creators = 🌈\n- LGBTQ+ community engagement across IG, X, TT = ✨\n\nThe vibe is very inclusive, no cap!\n\n- CenBotlon, signing off 💫`;
     }
     
-    const d = this.preWarmData;
-    
-    if (p.includes('sup') || p === 'hey') {
-      let r = '';
+    if (p.includes('sup') || p === 'hey' || p.includes('hello')) {
+      let r = 'Sup!!! 🎯\n\n';
       if (d?.youtube?.videos?.[0]) r += `Latest: "${d.youtube.videos[0].title}"\n`;
-      if (d?.twitch) r += `${d.twitch.isLive ? 'LIVE on Twitch' : 'Twitch: https://twitch.tv/cenbonlon'}\n`;
-      if (d?.spotify) r += `Spotify: ${d.spotify.followers || ''} followers\n`;
-      return r || 'Ben\'s content: YouTube @9barcaboy9 @TheRougeBananas @cenbonlon | Spotify | SoundCloud | Twitch | Instagram @cenbonlon | TikTok @cenbonlon | X @cenbonlon | YouNow';
+      if (d?.twitch) r += `${d.twitch.isLive ? '🔴 LIVE on Twitch' : 'Twitch: twitch.tv/cenbonlon'}\n`;
+      if (d?.spotify) r += `🎵 Spotify: ${d.spotify.followers || ''} followers\n`;
+      r += '\nWhat can I help with, lore hunter?';
+      return r;
     }
     
     if (p.includes('music') || p.includes('song')) {
-      return `Spotify: https://open.spotify.com/artist/3avWnKRof4xMvr5bW0fPxE\nSoundCloud: https://soundcloud.com/cenbonlon`;
+      return `🎧 Sound the alarms!\n\n🎵 Spotify: https://open.spotify.com/artist/3avWnKRof4xMvr5bW0fPxE\n🎵 SoundCloud: https://soundcloud.com/cenbonlon\n\nBen's music journey is CYTOLOGICALLY ACCURATE fr fr.\n\n- CenBotlon, signing off 💫`;
     }
     
-    return `YouTube: @9barcaboy9 @TheRougeBananas @cenbonlon | Spotify | SoundCloud | Instagram @cenbonlon | TikTok @cenbonlon | X @cenbonlon | YouNow`;
+    const beatenPath = [
+      'YouTube: @9barcaboy9 @TheRougeBananas @cenbonlon | Spotify | SoundCloud',
+      'Twitch: twitch.tv/cenbonlon | Instagram: @cenbonlon',
+      'TikTok: @cenbonlon | X: @cenbonlon | YouNow',
+      'All links: linktr.ee/cenbonlon'
+    ];
+    
+    return `${beatenPath.join('\n')}\n\nWant me to dig deeper? Ask about specific content! - CenBotlon 💫`;
   }
 
   async generateTeenTone(prompt, userTag) {

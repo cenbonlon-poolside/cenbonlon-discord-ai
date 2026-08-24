@@ -20,6 +20,8 @@ const TikTokService = require('./services/tiktok');
 const LinktreeService = require('./services/linktree');
 const YouTubeService = require('./services/youtube');
 const TwitchService = require('./services/twitch');
+const AchievementService = require('./services/achievements');
+const EasterEggService = require('./services/easterEggs');
 
 client.ai = AiService;
 client.discordHistory = new DiscordHistoryService(client);
@@ -27,6 +29,16 @@ client.tiktok = TikTokService;
 client.linktree = LinktreeService;
 client.youtube = YouTubeService;
 client.twitch = TwitchService;
+client.achievements = AchievementService;
+client.easterEggs = EasterEggService;
+
+// User memory and cooldown tracking
+client.userMemory = new Collection();
+client.cooldownMap = new Collection();
+
+// Anti-spam map
+const SPAM_COOLDOWN = 5000; // 5 seconds
+const MAX_SPAM_MESSAGES = 3;
 
 // ERROR HANDLING
 process.on('unhandledRejection', (error) => {
@@ -55,6 +67,21 @@ client.on('messageCreate', async message => {
   if (message.author.bot) return;
   if (!client.isReady()) return;
   
+  const userId = message.author.id;
+  const now = Date.now();
+  
+  // === Spam/Cooldown Detection ===
+  const userCooldowns = client.cooldownMap.get(userId) || [];
+  userCooldowns.push(now);
+  client.cooldownMap.set(userId, userCooldowns.slice(-MAX_SPAM_MESSAGES));
+  
+  if (userCooldowns.length >= MAX_SPAM_MESSAGES) {
+    const timeDiff = now - userCooldowns[0];
+    if (timeDiff < SPAM_COOLDOWN) {
+      return; // Silently ignore spam
+    }
+  }
+  
   const botMention = `<@${client.user.id}>`;
   const botMentionAlt = `<@!${client.user.id}>`;
   
@@ -66,14 +93,36 @@ client.on('messageCreate', async message => {
     
     console.log(`[${new Date().toISOString().substring(11,19)}] Mention: "${prompt.substring(0, 60)}"`);
     
+    // Check achievements
+    const newAchievements = client.achievements.checkAchievements(userId, prompt);
+    
+    // Check Easter eggs first
+    const egg = client.easterEggs.checkEgg(prompt);
+    if (egg) {
+      // Award achievement for finding egg
+      client.achievements.awardAchievements(userId, ['EARLY_ADOPTER']);
+    }
+    
     if (!prompt) {
       try {
-        await message.reply('Sup! What want to know about Ben?');
+        const reply = await message.reply({
+          content: 'Sup! What want to know about Ben? 🎯',
+          allowedMentions: { repliedUser: false }
+        });
+        // Award early adopter achievement for first interaction
+        client.achievements.awardAchievements(userId, ['EARLY_ADOPTER']);
       } catch (e) {
         console.log('Reply failed:', e.message);
       }
       return;
     }
+    
+    // User memory - track conversation topics
+    const memory = client.userMemory.get(userId) || { topics: [], lastQuestion: null };
+    memory.topics.push(prompt.toLowerCase().substring(0, 50));
+    memory.lastQuestion = prompt;
+    memory.topicCount = (memory.topicCount || 0) + 1;
+    client.userMemory.set(userId, memory);
     
     // Immediate acknowledgment so user knows bot is working
     let typing;
@@ -91,8 +140,21 @@ client.on('messageCreate', async message => {
       const discHistory = await client.discordHistory.getChannelHistory(message.channel.id, 20);
       context.discordHistory = discHistory;
       
-      const response = await client.ai.generateResponse(prompt, context);
-      const cleanResponse = response || 'Let me get back to you on that!';
+      let cleanResponse;
+      
+      // Easter egg priority
+      if (egg) {
+        cleanResponse = egg.response;
+      } else {
+        const response = await client.ai.generateResponse(prompt, context);
+        cleanResponse = response || 'Let me get back to you on that!';
+      }
+      
+      // Add achievement notification if unlocked
+      if (newAchievements && newAchievements.length > 0) {
+        const achMsg = newAchievements.map(id => client.achievements.formatAchievement(id)).join('\n\n');
+        cleanResponse += `\n\n${achMsg}`;
+      }
       
       if (cleanResponse.length > 2000) {
         const chunks = cleanResponse.match(/[\s\S]{1,2000}/g) || [cleanResponse];
@@ -101,6 +163,17 @@ client.on('messageCreate', async message => {
         }
       } else {
         await message.reply(cleanResponse);
+      }
+      
+      // Add reaction emoji for good questions
+      const userMessage = await message.fetch();
+      const lowerPrompt = prompt.toLowerCase();
+      if (lowerPrompt.includes('lore') || lowerPrompt.includes('history')) {
+        await userMessage.react('📚');
+      } else if (lowerPrompt.includes('music') || lowerPrompt.includes('song')) {
+        await userMessage.react('🎵');
+      } else if (lowerPrompt.includes('video') || lowerPrompt.includes('youtube')) {
+        await userMessage.react('🎬');
       }
       
       // Delete the typing acknowledgment

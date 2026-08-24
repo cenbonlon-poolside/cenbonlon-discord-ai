@@ -4,15 +4,27 @@ An AI-powered Discord bot with message cleanup and multi-source context capabili
 
 ## Features
 
-### AI Commands
-- **Ask Anything**: Chat with an AI that can access your Discord history, YouTube, Twitter, and Twitch data
+### 🎯 AI Commands
+- **Ask Anything**: Chat with CenBotlon, an AI with distinct personality and multi-source context
 - **Playful Teases**: Generate sass-tastic, attitude-filled teases with teen tones
 - **Context-Aware Responses**: Include recent server context in AI responses
 
-### Cleanup Commands
+### 🌟 New CenBotlon Features
+- **Achievement System**: Unlock badges like "First Video Collector", "Music Scientist", "Lore Master"
+- **Easter Eggs**: Secret responses to special keywords like "sigma", "ping", "gpt"
+- **Reaction Emojis**: Bot reacts to your questions with relevant emojis (📚, 🎵, 🎬)
+- **User Memory**: Remembers your conversation topics for continuity
+
+### 🧹 Moderation Commands
 - **Cleanup**: Delete multiple messages at once with optional filters
 - **Purge**: Delete all messages from a specific user
 - **Filter**: Delete messages containing specific text
+- **Anti-Spam**: Automatic spam/cooldown detection
+
+### 📊 New Slash Commands
+- **/lore** - Get detailed lore about any topic
+- **/timeline** - View Ben's content journey across platforms
+- **/compare** - Compare Ben's presence across platforms
 
 ## Setup
 
@@ -80,12 +92,30 @@ The proxy runs on port 3001 by default. You can set a custom port with `PORT` en
 
 | Command | Description | Usage |
 |---------|-------------|-------|
-| `/ask <prompt>` | Ask the AI anything | `/ask prompt:"What should I work on today?" [include_context:true]` |
+| `/ask <prompt>` | Ask CenBotlon anything | `/ask prompt:"What should I work on today?" [include_context:true]` |
 | `/tease [@user]` | Generate a playful tease | `/tease user:@friend topic:"homework"` |
 | `/cleanup <amount>` | Delete multiple messages | `/cleanup amount: 10 [user: @user] [contains: text]` |
 | `/purge <user>` | Delete all messages from a user | `/purge user:@user [amount:100]` |
 | `/filter <text>` | Delete messages containing text | `/filter text:hello [amount:100] [case_sensitive:false]` |
+| `/lore <topic>` | Get detailed lore about a topic | `/lore topic:"first video" [deep_dive:true]` |
+| `/timeline [platform]` | View content journey | `/timeline platform:youtube` |
+| `/compare <topic>` | Compare across platforms | `/compare topic:"music"` |
 | `/help` | Show all available commands | `/help` |
+
+### Easter Eggs
+Try these secret prompts:
+- `ping` - Classic response
+- `sigma` - Get the sigma rizz
+- `gpt` - AI bot roast
+- `cenary` - Special response
+- `first video` - The legend
+
+### Achievements
+Unlock badges by asking specific questions:
+- 🎬 **First Video Collector** - Ask about the first video
+- 🎵 **Music Scientist** - Ask about music/songs
+- 📚 **Lore Master** - Ask about lore/history
+- 🔥 **Trend Spotter** - Ask about trends/current events
 
 ## API Keys
 
