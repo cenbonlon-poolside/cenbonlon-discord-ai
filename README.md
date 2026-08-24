@@ -64,6 +64,16 @@ TWITCH_CLIENT_SECRET=your_twitch_client_secret  # Optional
 npm start
 ```
 
+### 5. Run the Laguna XS Proxy (Optional)
+
+The proxy server forwards requests to Laguna XS API:
+
+```bash
+npm run proxy
+```
+
+The proxy runs on port 3001 by default. You can set a custom port with `PORT` env var.
+
 ## Commands
 
 ### Slash Commands

@@ -16,9 +16,17 @@ const client = new Client({
 // Initialize services
 const AiService = require('./services/ai');
 const DiscordHistoryService = require('./services/discordHistory');
+const TikTokService = require('./services/tiktok');
+const LinktreeService = require('./services/linktree');
+const YouTubeService = require('./services/youtube');
+const TwitchService = require('./services/twitch');
 
 client.ai = AiService;
 client.discordHistory = new DiscordHistoryService(client);
+client.tiktok = TikTokService;
+client.linktree = LinktreeService;
+client.youtube = YouTubeService;
+client.twitch = TwitchService;
 
 // ERROR HANDLING
 process.on('unhandledRejection', (error) => {

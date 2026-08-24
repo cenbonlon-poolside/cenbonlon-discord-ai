@@ -13,7 +13,7 @@ class YouTubeService {
     try {
       // First get channel info
       const channelResponse = await axios.get(
-        `${this.baseUrl}/channels?part=snippet,contentDetails&idi=channelId&key=${this.apiKey}`,
+        `${this.baseUrl}/channels?part=snippet,contentDetails&ids=channelId&key=${this.apiKey}`,
         { params: { id: channelId } }
       );
 
